@@ -51,7 +51,8 @@ router.post("/createOrder",requireAuth(), async (req, res) => {
     const newOrder = await orderCreate({
       userId, // pass Clerk userId
       amount,
-      shipping_address
+      shipping_address,
+      items
     });
     console.log("New order object:", newOrder);
 
