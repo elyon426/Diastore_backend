@@ -1,14 +1,5 @@
 import dotenv from "dotenv";
-//import path from "path";
-//import { fileURLToPath } from "url";
-
-//const __filename = fileURLToPath(import.meta.url);
-//const __dirname = path.dirname(__filename);
-//dotenv.config({ path: path.join(__dirname, ".env") });
 dotenv.config();
-//console.log("CWD:", process.cwd());
-console.log("ENV CHECK:", process.env.DATABASE_URL ? "FOUND" : "MISSING");
-
 import express from "express";
 import cors from "cors";
 import { clerkMiddleware, requireAuth } from "@clerk/express";

@@ -39,6 +39,15 @@ router.post(
         status: "CONFIRMED",
         txnId,
       });
+      //send email for confirmation to user and admin in pdf format for shippping label
+      //admin should fetch order in backend
+      //export in .json backup in mongodb or anything better
+      /**
+       * fetch order from the most current to the oldest also include badeg red
+       * for admin to clear order click action complete,fill details order.id etc
+       * then finally submit this cleasr our order
+       * in order table have isConfirmed?? for admin maybe
+       */
 
       return res.status(200).json({
         message: "Order confirmed",
