@@ -33,9 +33,15 @@ export const orderCreate = async ({ userId, shipping_address, amount,items }) =>
     const orderId = result[0].id;
 
     for (const item of items){
+      console.log("Inserting item:", item);
       await sql`
        INSERT INTO order_items (order_id,product_id,product_name,quantity,price)
-       VALUES (${orderId},${item.productId},${item.name},${item.quantity},${item.price})
+       VALUES (
+       ${orderId},
+       ${item.product_id},
+       ${item.name },
+       ${item.quantity},
+       ${item.price})
       `;
     }
 
@@ -55,13 +61,20 @@ export const updateOrderStatus = async ({order_id,status,txnId}) =>{
          SET
            
            status = ${status},
-           txnId = ${txnId ?? null},
+           "txnId" = ${txnId }, 
            updated_at = NOW()
 
          WHERE id = ${order_id}
            AND status = 'PENDING'
          RETURNING *;
         `;
+        // Handle case where order was already updated or not found
+    if (result.length === 0) {
+      console.log(`⚠️ Order ${order_id} not updated (already processed or not found)`);
+      // Fetch the order anyway to return it to the webhook
+      const existingOrder = await sql`SELECT * FROM orders WHERE id = ${order_id}`;
+      return existingOrder[0];
+    }
         return result[0];
 
     }catch(error){

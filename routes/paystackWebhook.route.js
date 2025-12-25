@@ -1,3 +1,5 @@
+import dotenv from "dotenv";
+dotenv.config();
 import express from "express";
 import crypto from "crypto";
 import { updateOrderStatus } from "../services/orderCreate.service.js";
@@ -11,8 +13,15 @@ router.post(
   async (req, res) => {
     try {
       const signature = req.headers["x-paystack-signature"];
+      const secret = process.env.PAYSTACK_SECRET_KEY;
+      // Add a check before creating the Hmac
+if (!secret) {
+  console.error("❌ CRITICAL: PAYSTACK_SECRET_KEY is not defined in environment variables");
+  return res.status(500).send("Server configuration error");
+}
+      console.log("secret key",secret ? "yes" : "no");
       const hash = crypto
-        .createHmac("sha512", process.env.PAYSTACK_SECRET_KEY)
+        .createHmac("sha512",secret )
         .update(req.body)
         .digest("hex");
 
@@ -28,11 +37,18 @@ router.post(
       }
 
       const txnId = event.data.reference;
-      const orderId = event.data.metadata?.order_id;
+      const orderId = event.data.metadata?.orderId || event.data.metadata?.order_id;
 
-      if (!orderId || !txnId) {
+      /*if (!orderId || !txnId) {
         return res.status(400).json({ error: "Invalid webhook payload" });
+      }*/
+      if (!orderId || !txnId) {
+       // If it still fails, this log will tell you exactly which one is missing
+       console.error("❌ Validation Failed. Missing:", !orderId ? "orderId" : "", !txnId ? "txnId" : "");
+       return res.status(400).json({ error: "Invalid webhook payload" });
       }
+      // Log it to be 100% sure before the check
+      console.log("Extracted IDs -> Order:", orderId, "Txn:", txnId);
 
       const updatedOrder = await updateOrderStatus({
         order_id: orderId,

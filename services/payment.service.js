@@ -1,29 +1,36 @@
 import axios from "axios";
-//confirm first
-export const initializePayment = async (email, amount,userId,orderId) => {
+// backend/services/payment.service.js
+
+export const initializePayment = async (email, amount, userId, orderId) => {
   const url = "https://api.paystack.co/transaction/initialize";
 
   const response = await axios.post(
     url,
     {
       email,
-      amount: amount * 100,
-      metadata:{
+      amount ,// Ensures no decimal issues in Kobo/Cents
+      // reference: orderId, // Optional: Use orderId as Paystack's unique reference
+      metadata: {
         userId,
-        orderId,
-        purpose:"order_payment"
-
-      } // convert Naira → Kobo
+        orderId,        // This is what we will get back later
+        purpose: "order_payment"
+      }
     },
     {
       headers: {
-        Authorization: `Bearer ${process.env.PAYSTACK_TEST_SECRET_KEY}`,
+        Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
         "Content-Type": "application/json",
       },
     }
   );
-  console.log("✅ Paystack init payload:", { email, amount, userId, orderId });
 
+  // FIX: Log variables directly, not through 'metadata.orderId'
+  console.log("✅ Paystack Initialized Successfully:", { 
+    email, 
+    amountInCents: amount * 100, 
+    userId, 
+    orderId 
+  });
 
   return response.data.data;
 };

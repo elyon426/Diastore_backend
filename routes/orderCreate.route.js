@@ -15,6 +15,7 @@ const router = express.Router();
 
 router.post("/createOrder",requireAuth(), async (req, res) => {
   try {
+    console.log("Full Body Received:", JSON.stringify(req.body, null, 2));
     console.log("🔥 Hit /createOrder route");
     console.log("Request body:", req.body);
     console.log("Authenticated userId:", req.auth?.userId);
