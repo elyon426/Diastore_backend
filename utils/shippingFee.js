@@ -1,0 +1,1 @@
+//set up fixed price for usd 15 baed on location if order greater than 10kgs suggest sea rfreight unless customer chooses otherwise

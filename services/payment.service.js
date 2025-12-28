@@ -27,7 +27,7 @@ export const initializePayment = async (email, amount, userId, orderId) => {
   // FIX: Log variables directly, not through 'metadata.orderId'
   console.log("✅ Paystack Initialized Successfully:", { 
     email, 
-    amountInCents: amount * 100, 
+    amount, 
     userId, 
     orderId 
   });

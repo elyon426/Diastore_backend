@@ -13,11 +13,21 @@ import paystackRoutes from "./routes/payment.route.js";
 import paypalRoutes from "./routes/paypal.route.js";
 import syncUserRoute from "./routes/syncUser.route.js";
 import shipmentRoute from "./routes/shipment.route.js";
-
+import paypalWebhookRoute from "./routes/paypal.webhook.route.js";
 import { requireAdmin } from "./middleware/admin.js";
-
-
+import { Webhook } from "svix";
+import WebSocketService from "./services/ws.service.js";
+//getting location n returning corresponding currency
+import  getGeolocationAndPrice from "./routes/geolocation.route.js";
+import  convertToKES  from "./routes/convertToKes.js";
+//setting up websocket server
+import http from "http";
 const app = express();
+const server = http.createServer(app);
+
+// Initialize WebSocket service (using ws:// for HTTP)
+const webSocketService = new WebSocketService(server); 
+app.set("ws", webSocketService);
 app.use(
   cors({
     origin: "http://localhost:5173",
@@ -31,12 +41,14 @@ app.use((req, res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`);
   next();
 });
+app.use("/api/paypal/webhook", paypalWebhookRoute);
 app.use("/api/paystack/webhook", paystackWebhookRoute);
 app.use("/sync", syncUserRoute);
 app.use(express.json());
 
 app.use("/api/create" ,createOrderRoutes);
-
+app.use("/api/geolocation/convertToKES", convertToKES); 
+app.use("/api/geolocation", getGeolocationAndPrice);
 // ✅ REQUIRED — Clerk middleware
 app.use(clerkMiddleware());
 
@@ -55,6 +67,6 @@ app.use("/api/shipment", requireAuth(), shipmentRoute);
 app.use("/api/upload", requireAuth(), requireAdmin, uploadRoute);
 app.use("/api/products", requireAuth(), requireAdmin, productsRoute);
 
-app.listen(5000, () => {
+server.listen(5000, () => {
   console.log("Server running on port 5000");
 });

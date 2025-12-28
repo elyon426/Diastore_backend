@@ -36,21 +36,24 @@ export async function captureOrder(orderId){
 
 }
 
-// services/paypal.service.js
-import axios from "axios";
+
 
 /**
  * Handle incoming PayPal webhook events
  * @param {Object} body - Webhook payload
  * @param {Object} headers - Webhook HTTP headers (contains signature)
  */
-export const handlePaypalWebhook = async (body, headers) => {
+
+export const handlePaypalWebhook = async (rawBody, headers) => {
   try {
-    // 1️⃣ Optional: Verify webhook signature
+    // 1️⃣ Verify webhook signature
     const webhookId = process.env.PAYPAL_WEBHOOK_ID; // From PayPal Dashboard
     const accessToken = await getPaypalAccessToken();
 
-    const verifyUrl = `https://api-m.sandbox.paypal.com/v1/notifications/verify-webhook-signature`;
+    const verifyUrl =
+      "https://api-m.paypal.com/v1/notifications/verify-webhook-signature";
+
+    // PayPal expects a parsed JSON object of the raw body
     const verificationPayload = {
       auth_algo: headers["paypal-auth-algo"],
       cert_url: headers["paypal-cert-url"],
@@ -58,7 +61,7 @@ export const handlePaypalWebhook = async (body, headers) => {
       transmission_sig: headers["paypal-transmission-sig"],
       transmission_time: headers["paypal-transmission-time"],
       webhook_id: webhookId,
-      webhook_event: body,
+      webhook_event: JSON.parse(rawBody), // parse raw string here
     };
 
     const verifyResponse = await axios.post(verifyUrl, verificationPayload, {
@@ -73,6 +76,7 @@ export const handlePaypalWebhook = async (body, headers) => {
     }
 
     // 2️⃣ Extract key fields from webhook
+    const body = JSON.parse(rawBody); // parse rawBody once for further use
     const eventType = body.event_type;
     const resource = body.resource;
     const orderId = resource.id; // PayPal order ID
@@ -99,7 +103,7 @@ export const handlePaypalWebhook = async (body, headers) => {
     }
   } catch (error) {
     console.error("Error handling PayPal webhook:", error);
-    throw error; // Ensures 500 response to PayPal if something fails
+    throw error; // ensures 500 response to PayPal
   }
 };
 
@@ -108,7 +112,7 @@ export const handlePaypalWebhook = async (body, headers) => {
  */
 const getPaypalAccessToken = async () => {
   const clientId = process.env.PAYPAL_CLIENT_ID;
-  const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
+  const clientSecret = process.env.PAYPAL_SECRET_KEY;
 
   const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
 
