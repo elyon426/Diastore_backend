@@ -1,17 +1,14 @@
 // /src/services/ws.service.js
 import WebSocket, { WebSocketServer } from 'ws';
-import { sql } from '../db.js'; // your postgres client
+import { sql } from '../db.js';
+import crypto from 'crypto';
 
 class WebSocketService {
   constructor(server) {
-    this.wss = new WebSocketServer({ server }); // Attach WS to HTTP server
-    this.handleConnection = this.handleConnection.bind(this);
-    this.wss.on('connection', this.handleConnection);
+    this.wss = new WebSocketServer({ server });
+    this.wss.on('connection', this.handleConnection.bind(this));
   }
 
-  /**
-   * Handle a new WebSocket client
-   */
   handleConnection(ws) {
     console.log('🔌 WS client connected');
 
@@ -28,15 +25,12 @@ class WebSocketService {
     ws.send(JSON.stringify({ type: 'CONNECTED', timestamp: Date.now() }));
   }
 
-  /**
-   * Handle incoming event from frontend
-   */
   async handleEvent(ws, event) {
     const {
-      event_type,       // e.g., "view", "hover", "click", "purchase"
-      entity_type,      // e.g., "PRODUCT"
-      entityId,         // maps to entity_id
-      user_clerk_id,    // Clerk user ID from frontend
+      event_type,
+      entity_type,
+      entityId,
+      user_clerk_id,
       value,
       metadata
     } = event;
@@ -46,30 +40,19 @@ class WebSocketService {
     }
 
     try {
-      // Step 1: Get internal user_id from user_clerk_id
+      // Step 1: Lookup internal user_id
       let userId = null;
       if (user_clerk_id) {
         const result = await sql`SELECT id FROM users WHERE clerk_user_id = ${user_clerk_id}`;
         if (result.length > 0) userId = result[0].id;
       }
 
-      // Step 2: Prepare event
-      const dbEvent = {
-        user_id: userId,        // internal user_id or null for anonymous
-        entity_type,
-        entity_id: entityId,
-        event_type,
-        value: value ?? 1,
-        metadata: metadata || {}
-      };
-
-      // Step 3: UPSERT into user_interactions
+      // Step 2: Insert/Update the event
       await sql`
         INSERT INTO user_interactions
-          (user_id, entity_type, entity_id, event_type, value, metadata)
+          (id, user_id, entity_id, entity_type, event_type, value, metadata)
         VALUES
-          (${dbEvent.user_id}, ${dbEvent.entity_type}, ${dbEvent.entity_id},
-           ${dbEvent.event_type}, ${dbEvent.value}, ${dbEvent.metadata})
+          (${crypto.randomUUID()}, ${userId}, ${entityId}, ${entity_type}, ${event_type}, ${value ?? 1}, ${metadata || {}})
         ON CONFLICT (user_id, entity_id, event_type)
         DO UPDATE SET
           value = EXCLUDED.value,
@@ -78,16 +61,12 @@ class WebSocketService {
       `;
 
       ws.send(JSON.stringify({ type: 'EVENT_RECEIVED', event_type }));
-
     } catch (err) {
       console.error('Error inserting/updating event in DB:', err);
       ws.send(JSON.stringify({ error: 'DB_INSERT_FAILED' }));
     }
   }
 
-  /**
-   * Optional: broadcast a message to all connected clients
-   */
   broadcast(payload) {
     const data = JSON.stringify(payload);
     this.wss.clients.forEach(client => {
@@ -99,4 +78,3 @@ class WebSocketService {
 }
 
 export default WebSocketService;
-
