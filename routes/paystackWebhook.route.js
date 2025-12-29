@@ -13,7 +13,7 @@ router.post(
   async (req, res) => {
     try {
       const signature = req.headers["x-paystack-signature"];
-      const secret = process.env.PAYSTACK_SECRET_KEY;
+      const secret = process.env.PAYSTACK_LIVE_SECRET_KEY;
       // Add a check before creating the Hmac
 if (!secret) {
   console.error("❌ CRITICAL: PAYSTACK_SECRET_KEY is not defined in environment variables");

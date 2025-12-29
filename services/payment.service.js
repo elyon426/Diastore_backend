@@ -18,7 +18,7 @@ export const initializePayment = async (email, amount, userId, orderId) => {
     },
     {
       headers: {
-        Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+        Authorization: `Bearer ${process.env.PAYSTACK_LIVE_SECRET_KEY}`,
         "Content-Type": "application/json",
       },
     }
@@ -40,7 +40,7 @@ export const verifyPayment = async (reference) => {
 
   const response = await axios.get(url, {
     headers: {
-      Authorization: `Bearer ${process.env.PAYSTACK_TEST_SECRET_KEY}`,
+      Authorization: `Bearer ${process.env.PAYSTACK_LIVE_SECRET_KEY}`,
     },
   });
 

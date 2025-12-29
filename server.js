@@ -30,8 +30,9 @@ const webSocketService = new WebSocketService(server);
 app.set("ws", webSocketService);
 
 const allowedOrigins = [
-  "http://localhost:5173",      // local dev
-  process.env.FRONTEND_URL      // Vercel (later)
+  "http://localhost:5173", 
+  "https://diastore-rnheqr360-elyons-projects-1e3d16e7.vercel.app"     // local dev
+  //process.env.FRONTEND_URL      // Vercel (later)
 ].filter(Boolean);
 
 
