@@ -11,8 +11,14 @@ export const orderCreate = async ({ userId, shipping_address, items }) => {
     // 2. Calculations
     const totalWeight = items.reduce((sum, item) => sum + (Number(item.total_weight || 1) * Number(item.quantity || 1)), 0);
     const itemsTotal = items.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity || 1)), 0);
+    const MIN_AMOUNT = process.env.MIN_AMOUNT;
+    if(itemsTotal < MIN_AMOUNT || 45){
+      throw new Error("Items in purchase must be greater than or equal to 45 usd before shipping fee")
+    }
     const shippingFee = calculateShippingFee(totalWeight);
     const totalAmount = itemsTotal + shippingFee;
+
+    
 
     // 3. ATOMIC SINGLE QUERY
     // This sends one block of code to the DB. 

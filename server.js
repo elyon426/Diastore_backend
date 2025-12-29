@@ -28,9 +28,16 @@ const server = http.createServer(app);
 // Initialize WebSocket service (using ws:// for HTTP)
 const webSocketService = new WebSocketService(server); 
 app.set("ws", webSocketService);
+
+const allowedOrigins = [
+  "http://localhost:5173",      // local dev
+  process.env.FRONTEND_URL      // Vercel (later)
+].filter(Boolean);
+
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: allowedOrigins,
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -67,6 +74,8 @@ app.use("/api/shipment", requireAuth(), shipmentRoute);
 app.use("/api/upload", requireAuth(), requireAdmin, uploadRoute);
 app.use("/api/products", requireAuth(), requireAdmin, productsRoute);
 
-server.listen(5000, () => {
-  console.log("Server running on port 5000");
+const PORT = process.env.PORT || 5000;
+
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });

@@ -47,6 +47,9 @@ router.post("/createOrder",requireAuth(), async (req, res) => {
     if (!address_line1 || !city || !postal_code || !country || !state || !full_name || !phone) {
         return res.status(400).json({ error: "Missing required address fields" });
     }
+    const MIN_AMOUNT = process.env.MIN_AMOUNT;
+    
+
 
 
     const newOrder = await orderCreate({
