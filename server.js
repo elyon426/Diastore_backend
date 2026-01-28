@@ -31,7 +31,7 @@ app.set("ws", webSocketService);
 
 const allowedOrigins = [
   "http://localhost:5173", 
-  "https://diastore.vercel.app"     // local dev
+  "https://kenya2theworld.com"     // local dev
   //process.env.FRONTEND_URL      // Vercel (later)
 ].filter(Boolean);
 
@@ -74,7 +74,10 @@ app.use("/api/shipment", requireAuth(), shipmentRoute);
 // ADMIN ROUTES
 app.use("/api/upload", requireAuth(), requireAdmin, uploadRoute);
 app.use("/api/products", requireAuth(), requireAdmin, productsRoute);
-
+// Simple health check route
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 const PORT = process.env.PORT || 5000;
 
 server.listen(PORT, () => {
