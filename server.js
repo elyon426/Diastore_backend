@@ -20,6 +20,8 @@ import WebSocketService from "./services/ws.service.js";
 //getting location n returning corresponding currency
 import  getGeolocationAndPrice from "./routes/geolocation.route.js";
 import  convertToKES  from "./routes/convertToKes.js";
+import productRoutes from "./routes/productDelete.route.js"; //for deleting
+import productDelete from "./routes/productDelete.route.js";
 //setting up websocket server
 import http from "http";
 const app = express();
@@ -62,7 +64,8 @@ app.use(clerkMiddleware());
 
 // PUBLIC ROUTES
 app.use("/api/products/list", allProductsRoute);
-
+// Use the product routes for API requests
+app.use('/api',requireAuth(),productRoutes);  // Prefix all product-related routes with /api
 
 // PROTECTED ROUTES
 app.use("/api/orders", requireAuth(), orderRetrieveRoute);
