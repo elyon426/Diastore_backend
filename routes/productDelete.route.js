@@ -3,7 +3,7 @@ import { deleteProduct } from '../services/productDelete.service.js'; // Correct
 
 const router = express.Router();
 
-router.delete('/product/:id', async (req, res) => {
+router.delete('/products/:id', async (req, res) => {
     const { id: productId } = req.params;
 
     try {
