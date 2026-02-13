@@ -75,8 +75,8 @@ app.use("/paypal", requireAuth(), paypalRoutes);
 app.use("/api/shipment", requireAuth(), shipmentRoute);
 
 // ADMIN ROUTES
-app.use("/api/upload", requireAuth(), requireAdmin, uploadRoute);
-app.use("/api/products", requireAuth(), requireAdmin, productsRoute);
+app.use("/api/upload", requireAuth(), uploadRoute);
+app.use("/api/products", requireAuth(), productsRoute);
 // Simple health check route
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
